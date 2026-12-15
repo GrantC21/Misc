@@ -5,7 +5,6 @@ Support and privacy pages for my apps. One folder per app:
 | Folder | App |
 |---|---|
 | `ace/` | Ace: Volleyball Tracker |
-| `asplaybook/` | Automotive Sales Playbook |
 | `salestower/` | Sales Tower |
 
 The root `index.html` is just a list linking to each app's pages.

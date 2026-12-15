@@ -34,6 +34,13 @@
     padding: 20px 24px;
     margin-top: 28px;
   }
+  form { display: grid; gap: 14px; margin-top: 16px; }
+  label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6f7d; }
+  input, textarea { font: inherit; font-size: 16px; letter-spacing: normal; text-transform: none; color: inherit; background: transparent; border: 1px solid rgba(23,32,56,0.18); border-radius: 10px; padding: 10px 12px; }
+  textarea { min-height: 120px; resize: vertical; }
+  button { font: inherit; font-weight: 600; color: #fff; background: #1B3A6B; border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer; justify-self: start; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .status { margin: 0; font-size: 15px; }
   footer {
     margin-top: 48px;
     padding-top: 20px;
@@ -48,6 +55,9 @@
     a { color: #6E9BE0; }
     .card { background: #1d2026; border-color: rgba(255,255,255,0.08); }
     h1, h2 { color: #ECEEF3; }
+    label { color: #9aa1b1; }
+    input, textarea { border-color: rgba(255,255,255,0.18); }
+    button { background: #6E9BE0; color: #131519; }
   }
 </style>
 </head>
@@ -94,9 +104,18 @@
   <h2>Deleting your data</h2>
   <p>Settings has two options at the bottom: <strong>Reset Player Data</strong> clears one player's history but keeps the player, and <strong>Erase All Data</strong> removes everything. Both ask for confirmation first.</p>
 
-  <div class="card">
+  <div class="card" id="contact">
     <h2 style="margin-top:0">Still need help?</h2>
-    <p style="margin-bottom:0">Email <a href="mailto:[removed]">[removed]</a> and I'll get back to you.</p>
+    <p style="margin:0">Send a message with the form below. I reply to the email you give.</p>
+    <form action="https://formspree.io/f/mqpebyvz" method="POST">
+      <input type="hidden" name="product" value="Ace: Volleyball Tracker">
+      <input type="hidden" name="_subject" value="Ace support">
+      <label>Your name <input name="name" required autocomplete="name"></label>
+      <label>Email (I reply here) <input name="email" type="email" required autocomplete="email"></label>
+      <label>Message <textarea name="message" required></textarea></label>
+      <button type="submit">Send</button>
+      <p class="status" role="status" aria-live="polite"></p>
+    </form>
   </div>
 
   <footer>
@@ -104,5 +123,26 @@
   </footer>
 
 </div>
+<script>
+  // Sends without leaving the page; without JavaScript the form still posts.
+  const form = document.querySelector('form');
+  const status = form.querySelector('.status');
+  const button = form.querySelector('button');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error();
+      form.reset();
+      status.textContent = 'Thank you. I read every message and reply to your email.';
+    } catch {
+      status.textContent = "Couldn't send that just now. Check your connection and try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
 </body>
 </html>
